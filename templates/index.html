@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DueMate - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>DueMate ✨</h2>
+        </div>
+
+        <div class="sidebar-heading">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="sidebar-link">
+                🏠 Dashboard
+            </a>
+
+            <a href="#subjects" class="sidebar-link">
+                📚 My Subjects
+            </a>
+
+            <a href="#add-subject" class="sidebar-link">
+                ➕ Add Subject
+            </a>
+
+            <a href="#add-assignment" class="sidebar-link">
+                📝 Add Assignment
+            </a>
+
+            <a href="#sticker-studio" class="sidebar-link">
+                🎨 Creative Wall
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Made for your goals 💙</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="container">
+
+            <!-- SINGLE HEADER -->
+            <header class="topbar">
+
+                <div class="header-left">
+
+                    <button
+                        id="sidebarToggle"
+                        class="sidebar-toggle"
+                        type="button"
+                        title="Toggle Sidebar (Ctrl+B)"
+                        aria-label="Toggle Sidebar"
+                        aria-expanded="true">
+                        ☰
+                    </button>
+
+                    <div>
+                        <h1>DueMate ✨</h1>
+                        <p>Your semester, organized.</p>
+                    </div>
+
+                </div>
+
+                <button id="themeToggle" class="theme-button">
+                    Switch theme
+                </button>
+
+            </header>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="notice">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- WELCOME -->
+            <section class="welcome-panel" id="dashboard">
+                <div>
+                    <span class="welcome-label">YOUR PERSONAL STUDY SPACE</span>
+                    <h2>Make today count! 🚀</h2>
+                    <p>Stay focused, finish your goals and celebrate every little win.</p>
+                </div>
+
+                <div class="welcome-decoration">📚</div>
+            </section>
+
+            <!-- MOVING ANNOUNCEMENT -->
+            <section class="ticker">
+                <span class="ticker-label">📢 CAMPUS BOARD</span>
+
+                <div class="ticker-window">
+                    <div class="ticker-track">
+                        <span>✨ Stay consistent. Your future self will thank you!</span>
+                        <span>📚 Don't forget to check your assignment deadlines.</span>
+                        <span>🎯 One task at a time. You've got this!</span>
+                        <span>🏆 Every completed assignment is a small victory!</span>
+                        <span>✨ Stay consistent. Your future self will thank you!</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STATISTICS -->
+            <section class="stats">
+                <div class="stat-card">
+                    <h3>📋 Total</h3>
+                    <p>{{ total }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>⏳ Pending</h3>
+                    <p>{{ pending }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>✅ Submitted</h3>
+                    <p>{{ submitted }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>⚠️ Overdue</h3>
+                    <p>{{ overdue }}</p>
+                </div>
+            </section>
+
+            <!-- STUDY FLOWCHART -->
+            <section class="dashboard-panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>My Study Journey 🧭</h2>
+                        <p>Your assignment workflow at a glance.</p>
+                    </div>
+                </div>
+
+                <div class="study-flow">
+
+                    <div class="flow-step">
+                        <div class="flow-icon">📝</div>
+                        <strong>Pending</strong>
+                        <span>{{ pending }} assignments</span>
+                    </div>
+
+                    <div class="flow-arrow">→</div>
+
+                    <div class="flow-step">
+                        <div class="flow-icon">⚡</div>
+                        <strong>Work on it</strong>
+                        <span>Keep making progress</span>
+                    </div>
+
+                    <div class="flow-arrow">→</div>
+
+                    <div class="flow-step completed-step">
+                        <div class="flow-icon">🏆</div>
+                        <strong>Submitted</strong>
+                        <span>{{ submitted }} assignments</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- STICKER STUDIO -->
+            <section class="dashboard-panel sticker-panel" id="sticker-studio">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Creative Wall 🎨</h2>
+                        <p>Create your own little dashboard space!</p>
+                    </div>
+
+                    <span class="sticker-label">YOUR SPACE</span>
+                </div>
+
+                <form id="stickerForm" class="sticker-form">
+
+                    <input
+                        type="text"
+                        id="stickerText"
+                        placeholder="Write a goal, note or fun message..."
+                        maxlength="60"
+                        required
+                    >
+
+                    <select id="stickerStyle">
+                        <option value="yellow">🌟 Yellow</option>
+                        <option value="pink">💗 Pink</option>
+                        <option value="blue">💙 Blue</option>
+                        <option value="green">💚 Green</option>
+                        <option value="purple">💜 Purple</option>
+                    </select>
+
+                    <button type="submit" class="add-button">
+                        + Add Sticker
+                    </button>
+
+                </form>
+
+                <div id="stickerWall" class="sticker-wall">
+                    <div class="empty-stickers">
+                        ✨ Your creative wall is waiting for its first sticker!
+                    </div>
+                </div>
+
+                <p class="sticker-help">
+                    💡 Tip: Drag your stickers around to arrange your wall.
+                </p>
+
+            </section>
+
+            <!-- MY SUBJECTS -->
+            <section id="subjects">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Subjects 📚</h2>
+                        <p>Choose a subject to view its assignments.</p>
+                    </div>
+                </div>
+
+                <div class="subject-grid">
+
+                    {% for subject in subjects %}
+
+                    <a class="subject-card"
+                       href="{{ url_for('subject_detail', id=subject.id) }}">
+
+                        <div class="subject-icon">📚</div>
+
+                        <h3>{{ subject.name }}</h3>
+
+                        <p>{{ subject.assignments|length }} Assignments</p>
+
+                        <span>View assignments →</span>
+
+                    </a>
+
+                    {% else %}
+
+                        <p>No subjects added yet. Add your first subject below!</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- ADD SUBJECT -->
+            <section class="form-section" id="add-subject">
+
+                <h2>➕ Add New Subject</h2>
+
+                <form action="{{ url_for('add_subject') }}"
+                      method="POST"
+                      class="assignment-form">
+
+                    <label>Subject Name</label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Example: AI for DevOps"
+                        required
+                        maxlength="100"
+                    >
+
+                    <button type="submit" class="add-button">
+                        + Add Subject
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ADD ASSIGNMENT -->
+            <section class="form-section" id="add-assignment">
+
+                <h2>📝 Add Assignment</h2>
+
+                <form action="{{ url_for('add_assignment') }}"
+                      method="POST"
+                      class="assignment-form">
+
+                    <input type="hidden" name="return_to_subject" value="no">
+
+                    <label>Assignment Title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Example: Assignment 1"
+                        required
+                    >
+
+                    <label>Select Subject</label>
+
+                    <select name="subject" required>
+                        <option value="">Choose subject</option>
+
+                        {% for subject in subjects %}
+                            {% if subject.name != "Uncategorized" %}
+                                <option value="{{ subject.name }}">
+                                    {{ subject.name }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+
+                    </select>
+
+                    <label>Description</label>
+
+                    <textarea
+                        name="description"
+                        placeholder="Assignment details"
+                    ></textarea>
+
+                    <label>Deadline (DD/MM/YYYY)</label>
+
+                    <input
+                        type="text"
+                        name="due_date"
+                        placeholder="05/01/2027"
+                        required
+                    >
+
+                    <label>Priority</label>
+
+                    <select name="priority">
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                    <button type="submit" class="add-button">
+                        + Add Assignment
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                Made for your goals, one assignment at a time. 💙
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

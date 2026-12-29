@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject.name }} - DueMate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="topbar">
+        <div>
+            <h1>DueMate</h1>
+            <p>{{ subject.name }}</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-button">
+            ← Dashboard
+        </a>
+    </header>
+
+    <section class="section-heading">
+        <h2>{{ subject.name }} Assignments</h2>
+        <p>Manage all your assignments for this subject.</p>
+    </section>
+
+    <section class="assignment-list">
+
+        {% for assignment in assignments %}
+
+        <div class="assignment-card">
+
+            ```html
+<div class="details">
+    <h3>{{ assignment.title }}</h3>
+
+    <p>{{ assignment.description or "No description" }}</p>
+
+    <div class="assignment-meta">
+
+        <div class="meta-item deadline-badge">
+            <span class="meta-icon">📅</span>
+            <strong>Deadline:</strong>
+            {{ assignment.due_date.strftime('%d %b %Y') }}
+        </div>
+
+        <div class="meta-item priority-badge">
+            <span class="meta-icon">⚡</span>
+            <strong>Priority:</strong>
+            {{ assignment.priority }}
+        </div>
+
+        <div class="meta-item">
+            <strong>Status:</strong>
+            {{ assignment.status }}
+        </div>
+
+    </div>
+
+    {% if assignment.status == "Submitted" %}
+    <div class="status-badge submitted-badge">
+        <span>✓</span>
+        Submitted Successfully
+    </div>
+{% else %}
+    <div class="status-badge pending-badge">
+        <span>●</span>
+        Pending
+    </div>
+{% endif %}
+
+    <form action="{{ url_for('delete_assignment', id=assignment.id) }}"
+          method="POST"
+          onsubmit="return confirm('Delete this assignment?')">
+        <button type="submit" class="delete-button">
+            🗑️ Delete Assignment
+        </button>
+    </form>
+
+</div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+            <p>No assignments in this subject yet.</p>
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
