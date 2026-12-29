@@ -36,6 +36,9 @@
             <a href="#add-assignment" class="sidebar-link">
                 📝 Add Assignment
             </a>
+            <a href="{{ url_for('reminders') }}" class="sidebar-link">
+    🔔 Reminders
+</a>
 
             <a href="#sticker-studio" class="sidebar-link">
                 🎨 Creative Wall
@@ -117,28 +120,29 @@
                 </div>
             </section>
 
-            <!-- STATISTICS -->
-            <section class="stats">
-                <div class="stat-card">
-                    <h3>📋 Total</h3>
-                    <p>{{ total }}</p>
-                </div>
+            <!-- DASHBOARD STATISTICS -->
+<section class="dashboard-stats">
 
-                <div class="stat-card">
-                    <h3>⏳ Pending</h3>
-                    <p>{{ pending }}</p>
-                </div>
+    <!-- Your existing statistics cards -->
 
-                <div class="stat-card">
-                    <h3>✅ Submitted</h3>
-                    <p>{{ submitted }}</p>
-                </div>
+</section>
 
-                <div class="stat-card">
-                    <h3>⚠️ Overdue</h3>
-                    <p>{{ overdue }}</p>
-                </div>
-            </section>
+
+<!-- PASTE QUICK REMINDERS HERE -->
+
+<section class="dashboard-panel quick-reminders">
+
+    <!-- Quick Reminders code goes here -->
+
+</section>
+
+
+<!-- ASSIGNMENT LIST -->
+<section class="dashboard-panel">
+
+    <!-- Your existing assignment list -->
+
+</section>
 
             <!-- STUDY FLOWCHART -->
             <section class="dashboard-panel">
@@ -175,6 +179,73 @@
 
                 </div>
             </section>
+            <!-- ASSIGNMENT LIST -->
+
+<!-- Existing statistics section -->
+<section class="dashboard-panel">
+
+    <!-- Existing Pending and Submitted cards -->
+
+</section>
+
+
+<!-- QUICK REMINDERS SECTION -->
+<section class="dashboard-panel quick-reminders">
+
+    <div class="section-heading">
+        <div>
+            <h2>🔔 Quick Reminders</h2>
+            <p>Your upcoming personal reminders.</p>
+        </div>
+
+        <a href="{{ url_for('reminders') }}" class="view-all-button">
+            View All →
+        </a>
+    </div>
+
+    <div class="quick-reminder-grid">
+
+        {% for reminder in dashboard_reminders %}
+
+            <div class="quick-reminder-card">
+
+                <div class="quick-reminder-top">
+                    <span>📌 Reminder</span>
+
+                    {% if reminder.is_read %}
+                        <span class="quick-read">Read ✓</span>
+                    {% else %}
+                        <span class="quick-new">● New</span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ reminder.title }}</h3>
+
+                <p>
+                    {{ reminder.message or "No additional details." }}
+                </p>
+
+                <small>
+                    📅 {{ reminder.reminder_date.strftime('%d/%m/%Y') }}
+                </small>
+
+            </div>
+
+        {% else %}
+
+            <div class="quick-reminder-empty">
+                <span>✨</span>
+                <p>No upcoming reminders yet.</p>
+                <a href="{{ url_for('reminders') }}">
+                    + Create your first reminder
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
 
             <!-- STICKER STUDIO -->
             <section class="dashboard-panel sticker-panel" id="sticker-studio">

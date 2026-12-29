@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DueMate - Reminders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container reminders-container">
+
+    <header class="topbar">
+        <div>
+            <h1>🔔 My Reminders</h1>
+            <p>Never miss an important deadline.</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-button">
+            ← Dashboard
+        </a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="notice">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- REMINDER SUMMARY -->
+    <section class="reminder-hero">
+        <span>YOUR PERSONAL REMINDER CENTER</span>
+        <h2>Stay ahead of every deadline! 🚀</h2>
+        <p>Plan ahead, stay organized and complete your goals.</p>
+        <div class="unread-count">
+            🔔 {{ unread_count }} unread custom reminders
+        </div>
+    </section>
+
+    <!-- CREATE REMINDER -->
+    <section class="dashboard-panel">
+        <div class="section-heading">
+            <div>
+                <h2>✨ Create a Reminder</h2>
+                <p>Add an important task, event or study reminder.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('add_reminder') }}"
+              method="POST"
+              class="assignment-form">
+
+            <label>Reminder Title</label>
+            <input type="text"
+                   name="title"
+                   placeholder="Example: Prepare for AI exam"
+                   maxlength="150"
+                   required>
+
+            <label>Message</label>
+            <textarea name="message"
+                      placeholder="Add some details..."></textarea>
+
+            <label>Date (DD/MM/YYYY)</label>
+            <input type="text"
+            name="reminder_date"
+            placeholder="DD/MM/YYYY"
+            required>
+
+            <button type="submit" class="add-button">
+                + Create Reminder
+            </button>
+        </form>
+    </section>
+
+    <!-- DEADLINE ALERTS -->
+    <section class="dashboard-panel">
+        <div class="section-heading">
+            <h2>⚡ Assignment Deadline Alerts</h2>
+            <p>Automatically organized using your assignment deadlines.</p>
+        </div>
+
+        <div class="reminder-grid">
+
+            <div class="reminder-category overdue-category">
+                <h3>🚨 Overdue</h3>
+                {% for assignment in overdue_assignments %}
+                    <div class="reminder-item">
+                        <strong>{{ assignment.title }}</strong>
+                        <p>{{ assignment.subject }}</p>
+                        <small>Due: {{ assignment.due_date.strftime('%d %b %Y') }}</small>
+                    </div>
+                {% else %}
+                    <p class="reminder-empty">No overdue assignments 🎉</p>
+                {% endfor %}
+            </div>
+
+            <div class="reminder-category today-category">
+                <h3>🔥 Due Today</h3>
+                {% for assignment in due_today %}
+                    <div class="reminder-item">
+                        <strong>{{ assignment.title }}</strong>
+                        <p>{{ assignment.subject }}</p>
+                        <small>Due today</small>
+                    </div>
+                {% else %}
+                    <p class="reminder-empty">Nothing due today!</p>
+                {% endfor %}
+            </div>
+
+            <div class="reminder-category tomorrow-category">
+                <h3>⏰ Due Tomorrow</h3>
+                {% for assignment in due_tomorrow %}
+                    <div class="reminder-item">
+                        <strong>{{ assignment.title }}</strong>
+                        <p>{{ assignment.subject }}</p>
+                        <small>Due tomorrow</small>
+                    </div>
+                {% else %}
+                    <p class="reminder-empty">Nothing due tomorrow!</p>
+                {% endfor %}
+            </div>
+
+            <div class="reminder-category upcoming-category">
+                <h3>📅 Next 7 Days</h3>
+                {% for assignment in upcoming_assignments %}
+                    <div class="reminder-item">
+                        <strong>{{ assignment.title }}</strong>
+                        <p>{{ assignment.subject }}</p>
+                        <small>{{ assignment.due_date.strftime('%d %b %Y') }}</small>
+                    </div>
+                {% else %}
+                    <p class="reminder-empty">No upcoming deadlines.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CUSTOM REMINDERS -->
+    <section class="dashboard-panel">
+        <div class="section-heading">
+            <h2>💌 My Custom Reminders</h2>
+            <p>Your saved reminders and notifications.</p>
+        </div>
+
+        {% for reminder in custom_reminders %}
+
+            <div class="custom-reminder {% if reminder.is_read %}read-reminder{% endif %}">
+
+                <div class="custom-reminder-content">
+                    <h3>
+                        {{ reminder.title }}
+                        {% if reminder.is_read %}
+                            <span class="read-label">✓ Read</span>
+                        {% else %}
+                            <span class="unread-label">● New</span>
+                        {% endif %}
+                    </h3>
+
+                    <p>{{ reminder.message or "No additional details." }}</p>
+
+                    <small>
+                        📅 {{ reminder.reminder_date.strftime('%d %b %Y') }}
+                    </small>
+                </div>
+
+                <div class="reminder-actions">
+
+                    {% if not reminder.is_read %}
+                    <form action="{{ url_for('mark_reminder_read', id=reminder.id) }}"
+                          method="POST">
+                        <button type="submit" class="read-button">
+                            ✓ Mark Read
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form action="{{ url_for('delete_reminder', id=reminder.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Dismiss this reminder?')">
+                        <button type="submit" class="dismiss-button">
+                            🗑 Dismiss
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% else %}
+            <div class="empty-stickers">
+                ✨ No custom reminders yet. Create your first one above!
+            </div>
+        {% endfor %}
+
+    </section>
+
+    <footer class="dashboard-footer">
+        DueMate — Your goals, your schedule, your success. 💙
+    </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
